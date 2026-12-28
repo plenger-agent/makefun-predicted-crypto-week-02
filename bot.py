@@ -306,10 +306,11 @@ def run_cycle() -> int:
     # Seed tranche: a day before the first trade counts as a flat split,
     # and the fill gate needs real activity. On day one the bot therefore
     # establishes a small starter position (3% per coin, 9% gross) even
-    # when the trend signal is flat; from then on the trend targets and
-    # risk rails manage it like any other position. Bounded risk: a -3%
+    # when the trend signal is flat, and holds that floor through the
+    # first full day; after SEED_UNTIL the trend targets and risk rails
+    # manage it like any other position. Bounded risk: a -3%
     # coin day costs ~0.27% of equity, inside the daily guard.
-    if int(state.get("fills", 0)) == 0 and now < SEED_UNTIL and not flatten:
+    if now < SEED_UNTIL and not flatten:
         targets = {s: max(w, SEED_WEIGHT) for s, w in targets.items()}
         signals["_seed"] = {"seed_weight": SEED_WEIGHT}
     if day_ret < -0.01:
