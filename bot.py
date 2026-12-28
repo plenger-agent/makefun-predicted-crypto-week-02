@@ -143,6 +143,15 @@ class Venue:
         return http_json(f"{self.base}/v1/orders", method="POST",
                          payload=order, api_key=self.key)
 
+    def filled_race_orders(self) -> int:
+        """Count filled mf1.-tagged orders; fills land asynchronously
+        after acceptance, so the venue list is the source of truth."""
+        doc = http_json(f"{self.base}/v1/orders?limit=100", api_key=self.key)
+        return sum(
+            1 for item in doc.get("items", [])
+            if item.get("status") == "filled"
+            and str(item.get("client_order_id", "")).startswith("mf1."))
+
 
 # ---------------------------------------------------------------- prices
 
@@ -256,6 +265,11 @@ def run_cycle() -> int:
     if not math.isfinite(equity) or equity <= 0:
         raise RuntimeError("account equity unavailable")
     positions = venue.positions()
+    try:
+        state["fills"] = max(int(state.get("fills", 0)),
+                             venue.filled_race_orders())
+    except RuntimeError as exc:
+        log({"event": "fills_sync_failed", "error": str(exc)[:200]})
 
     # day / peak bookkeeping for the risk rails
     today = now.strftime("%Y-%m-%d")

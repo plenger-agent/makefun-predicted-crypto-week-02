@@ -46,7 +46,9 @@ daily return, not a lottery swing.
   trend targets and risk rails manage it from there.
 - **Activity gate**: ≥10 window fills — tranche entries/exits produce
   them naturally, and late in the race the rebalance band tightens so
-  honest rebalances still clear the gate.
+  honest rebalances still clear the gate. Fills land asynchronously
+  after order acceptance, so each cycle syncs the fill count from the
+  venue's order list instead of trusting the acceptance response.
 
 ## Files
 
